@@ -1,4 +1,5 @@
 from typing import List
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -42,6 +43,30 @@ def calculate_irrigation(
         duration_min=result["duration_min"],
     )
     db.add(record)
+
+    # Persist an in-app alert as well. A short de-duplication window avoids
+    # filling the inbox when an operator recalculates the same parcel several
+    # times while adjusting parameters.
+    message = f"Nouveau calcul d'irrigation disponible pour la parcelle « {parcel.name} »."
+    recent_alert = (
+        db.query(models.Notification)
+        .filter(
+            models.Notification.user_id == current_user.id,
+            models.Notification.type == "irrigation",
+            models.Notification.message == message,
+            models.Notification.created_at >= datetime.utcnow() - timedelta(hours=6),
+        )
+        .first()
+    )
+    if not recent_alert:
+        severity = models.SeverityLevel.warning if payload.ndvi_current < 0.3 else models.SeverityLevel.info
+        db.add(models.Notification(
+            user_id=current_user.id,
+            type="irrigation",
+            message=message,
+            severity=severity,
+        ))
+
     db.commit()
 
     return result

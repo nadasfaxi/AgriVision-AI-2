@@ -2,6 +2,189 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100;
+@layer base {
+  :root {
+    font-family: Inter, Poppins, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+
+  html {
+    background: #07110e;
+  }
+
+  body {
+    @apply min-w-[320px] bg-[#07110e] text-gray-100 antialiased selection:bg-emerald-400/30 selection:text-emerald-100;
+    background-image: radial-gradient(circle at 88% -5%, rgba(14, 165, 233, 0.11), transparent 27rem), radial-gradient(circle at 8% 14%, rgba(16, 185, 129, 0.09), transparent 26rem);
+  }
+
+  /* Personnalisation moderne de la barre de défilement (Scrollbar) */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #07110e;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 197, 94, 0.2);
+  }
+}
+
+/* Micro-animation fluide pour l'apparition des messages d'erreur ou d'alerte */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.app-shell {
+  background-image: linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Light theme: the application remains readable without duplicating its JSX. */
+html.light {
+  color-scheme: light;
+  background: #f4f9f7;
+}
+
+html.light body {
+  color: #17322c;
+  background-color: #f4f9f7;
+  background-image: radial-gradient(circle at 88% -5%, rgba(14, 165, 233, 0.12), transparent 27rem), radial-gradient(circle at 8% 14%, rgba(16, 185, 129, 0.11), transparent 26rem);
+}
+
+html.light .app-shell {
+  background-color: transparent;
+  background-image: linear-gradient(rgba(15, 118, 110, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 118, 110, 0.045) 1px, transparent 1px);
+}
+
+html.light aside {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 118, 110, 0.12) !important;
+  color: #17322c !important;
+}
+
+html.light [class*="bg-[#0a120b]"],
+html.light [class*="bg-[#0b140c]"],
+html.light [class*="bg-[#0d190e]"],
+html.light [class*="bg-[#0f1a10]"],
+html.light [class*="bg-[#172617]"] {
+  background-color: #ffffff !important;
+}
+
+html.light [class*="bg-white/[0.0"],
+html.light [class*="bg-white/[0.03"],
+html.light [class*="bg-white/[0.04"] {
+  background-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+html.light [class*="border-white/"] {
+  border-color: rgba(15, 118, 110, 0.13) !important;
+}
+
+html.light [class*="text-white"],
+html.light [class*="text-gray-100"],
+html.light [class*="text-gray-200"],
+html.light [class*="text-gray-300"] {
+  color: #17322c !important;
+}
+
+html.light [class*="text-gray-400"],
+html.light [class*="text-gray-500"] {
+  color: #52716a !important;
+}
+
+html.light [class*="text-gray-600"],
+html.light [class*="text-gray-700"] {
+  color: #31564d !important;
+}
+
+html.light input:not([type="range"]),
+html.light select,
+html.light textarea {
+  color: #17322c !important;
+  background-color: #ffffff !important;
+  border-color: rgba(15, 118, 110, 0.2) !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #718c85 !important;
+}
+
+html.light option {
+  color: #17322c !important;
+  background: #ffffff !important;
+}
+
+html.light [class*="from-white"][class*="bg-clip-text"] {
+  background-image: linear-gradient(90deg, #0f3f35, #137461, #2f796a) !important;
+}
+
+html.light [class*="bg-gradient-to-r"][class*="text-white"],
+html.light [class*="bg-gradient-to-tr"][class*="text-white"] {
+  color: #ffffff !important;
+}
+
+html.light button[class*="bg-emerald-500"],
+html.light button[class*="bg-green-500"],
+html.light button[class*="bg-primary"] {
+  color: #ffffff !important;
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-page-enter { animation: pageEnter 0.42s cubic-bezier(.2,.8,.2,1) both; }
+
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.85);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1023px) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+@layer components {
+  .field-control {
+    @apply w-full rounded-xl border border-white/[0.08] bg-[#0b1714] px-3 py-2.5 text-sm font-semibold text-gray-100 outline-none transition duration-200 focus:border-sky-400/60 focus:bg-[#10211d] focus:ring-4 focus:ring-sky-400/10;
+  }
+
+  .calendar-nav {
+    @apply h-9 w-9 rounded-lg border border-white/[0.08] bg-white/[0.03] text-sm font-black text-gray-200 transition hover:border-emerald-400/30 hover:bg-emerald-400/10 hover:text-emerald-200;
+  }
+}
+
+/* A consistent surface system for cards and data-heavy panels across pages. */
+.leaflet-container {
+  font-family: Inter, Poppins, ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (max-width: 640px) {
+  table { min-width: 640px; }
+  .overflow-hidden:has(> table) { overflow-x: auto; }
 }

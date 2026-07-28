@@ -4,7 +4,7 @@ from datetime import datetime
 
 from geoalchemy2 import Geometry
 from sqlalchemy import (
-    Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Enum, Text
+    Column, String, Integer, Float, Boolean, DateTime, ForeignKey, Enum, Text, JSON
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
@@ -55,6 +55,7 @@ class Parcel(Base):
     lat = Column(Float, nullable=False)
     lng = Column(Float, nullable=False)
     geom = Column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
+    polygon_coordinates = Column(JSON, nullable=True)
     surface_ha = Column(Float, nullable=False)
     crop_type = Column(String, nullable=False)
     plant_date = Column(DateTime, nullable=True)

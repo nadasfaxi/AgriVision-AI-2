@@ -15,9 +15,11 @@ import Settings from './pages/Settings'
 
 function Layout({ children }) {
   return (
-    <div className="flex">
+    <div className="app-shell flex min-h-screen">
       <Sidebar />
-      <main className="flex-1 p-8">{children}</main>
+      <main className="min-w-0 flex-1 px-4 pb-24 pt-5 sm:px-6 sm:pt-7 lg:p-9">
+        <div className="mx-auto w-full max-w-[1600px] animate-page-enter">{children}</div>
+      </main>
     </div>
   )
 }

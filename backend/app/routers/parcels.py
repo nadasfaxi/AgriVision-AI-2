@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
+from geoalchemy2.elements import WKTElement
 from sqlalchemy.orm import Session
 from typing import List
+from math import cos, radians
 
 from app import models, schemas
 from app.auth import get_current_user
@@ -15,7 +17,8 @@ def create_parcel(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    parcel = models.Parcel(user_id=current_user.id, **payload.model_dump())
+    parcel_data = _prepare_parcel_data(payload.model_dump())
+    parcel = models.Parcel(user_id=current_user.id, **parcel_data)
     db.add(parcel)
     db.commit()
     db.refresh(parcel)
@@ -48,11 +51,59 @@ def update_parcel(
     current_user: models.User = Depends(get_current_user),
 ):
     parcel = _get_owned_parcel(db, parcel_id, current_user.id)
-    for field, value in payload.model_dump(exclude_unset=True).items():
+    update_data = _prepare_parcel_data(payload.model_dump(exclude_unset=True), partial=True)
+    for field, value in update_data.items():
         setattr(parcel, field, value)
     db.commit()
     db.refresh(parcel)
     return parcel
+
+
+def _prepare_parcel_data(data: dict, partial: bool = False) -> dict:
+    polygon = data.get("polygon_coordinates")
+    if polygon:
+        if len(polygon) < 3:
+            raise HTTPException(status_code=400, detail="Le polygone doit contenir au moins 3 points")
+
+        center_lat, center_lng = _polygon_center(polygon)
+        data["lat"] = center_lat
+        data["lng"] = center_lng
+        data["surface_ha"] = round(_polygon_area_ha(polygon), 4)
+        data["geom"] = WKTElement(f"POINT({center_lng} {center_lat})", srid=4326)
+
+    if not partial and any(data.get(field) is None for field in ("lat", "lng", "surface_ha")):
+        raise HTTPException(
+            status_code=400,
+            detail="Tracez un polygone ou fournissez latitude, longitude et surface",
+        )
+
+    return data
+
+
+def _polygon_center(points: list[dict]) -> tuple[float, float]:
+    lat = sum(point["lat"] for point in points) / len(points)
+    lng = sum(point["lng"] for point in points) / len(points)
+    return lat, lng
+
+
+def _polygon_area_ha(points: list[dict]) -> float:
+    if len(points) < 3:
+        return 0
+
+    ref_lat = radians(sum(point["lat"] for point in points) / len(points))
+    meters_per_degree_lat = 111_320
+    meters_per_degree_lng = 111_320 * cos(ref_lat)
+    projected = [
+        (point["lng"] * meters_per_degree_lng, point["lat"] * meters_per_degree_lat)
+        for point in points
+    ]
+
+    area_m2 = 0
+    for index, (x1, y1) in enumerate(projected):
+        x2, y2 = projected[(index + 1) % len(projected)]
+        area_m2 += x1 * y2 - x2 * y1
+
+    return abs(area_m2) / 2 / 10_000
 
 
 @router.delete("/{parcel_id}", status_code=204)

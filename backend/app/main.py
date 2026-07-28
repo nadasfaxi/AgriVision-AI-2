@@ -1,11 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 
 from app.database import Base, engine
 from app.routers import auth, parcels, ndvi, irrigation, predictions, notifications
 
 # Cree les tables si elles n'existent pas encore (pour le dev ; utiliser Alembic en prod)
 Base.metadata.create_all(bind=engine)
+
+inspector = inspect(engine)
+if "parcels" in inspector.get_table_names():
+    parcel_columns = {column["name"] for column in inspector.get_columns("parcels")}
+    if "polygon_coordinates" not in parcel_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE parcels ADD COLUMN polygon_coordinates JSON"))
 
 app = FastAPI(
     title="AgriVision AI API",

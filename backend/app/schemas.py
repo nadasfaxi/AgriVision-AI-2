@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, EmailStr
 
@@ -34,20 +34,29 @@ class Token(BaseModel):
 
 
 # ---------- PARCEL ----------
-class ParcelCreate(BaseModel):
-    name: str
+class ParcelCoordinate(BaseModel):
     lat: float
     lng: float
-    surface_ha: float
+
+
+class ParcelCreate(BaseModel):
+    name: str
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    surface_ha: Optional[float] = None
     crop_type: str
+    polygon_coordinates: Optional[List[ParcelCoordinate]] = None
     plant_date: Optional[datetime] = None
     irrigation_method: Optional[str] = "goutte-a-goutte"
 
 
 class ParcelUpdate(BaseModel):
     name: Optional[str] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
     surface_ha: Optional[float] = None
     crop_type: Optional[str] = None
+    polygon_coordinates: Optional[List[ParcelCoordinate]] = None
     irrigation_method: Optional[str] = None
 
 
@@ -58,6 +67,7 @@ class ParcelOut(BaseModel):
     lng: float
     surface_ha: float
     crop_type: str
+    polygon_coordinates: Optional[List[ParcelCoordinate]] = None
     plant_date: Optional[datetime]
     irrigation_method: str
 
